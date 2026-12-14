@@ -42,6 +42,7 @@ def launch_assertoor(
     global_node_selectors,
     global_tolerations,
     docker_cache_params,
+    auth_provider_url="",
 ):
     all_client_info = []
     clients_with_validators = []
@@ -92,6 +93,7 @@ def launch_assertoor(
         clients_with_el_snooper,
         clients_with_cl_snooper,
         assertoor_params,
+        auth_provider_url,
     )
 
     template_and_data = shared_utils.new_template_and_data(
@@ -167,6 +169,7 @@ def new_config_template_data(
     clients_with_el_snooper,
     clients_with_cl_snooper,
     assertoor_params,
+    auth_provider_url,
 ):
     additional_tests = []
     for index, testcfg in enumerate(assertoor_params.tests):
@@ -194,6 +197,7 @@ def new_config_template_data(
         "RunBlobTransactionTest": assertoor_params.run_blob_transaction_test,
         "RunOpcodesTransactionTest": assertoor_params.run_opcodes_transaction_test,
         "AdditionalTests": additional_tests,
+        "AuthProviderURL": auth_provider_url,
     }
 
 

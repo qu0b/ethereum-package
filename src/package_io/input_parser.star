@@ -96,6 +96,7 @@ ATTR_TO_BE_SKIPPED_AT_ROOT = (
     "disruptoor_params",
     "snooper_params",
     "slashoor_params",
+    "authenticatoor_params",
     "bootnodoor_params",
     "mempool_bridge_params",
     "zkboost_params",
@@ -142,6 +143,7 @@ def input_parser(plan, input_args):
     result["spamoor_params"] = get_default_spamoor_params()
     result["disruptoor_params"] = get_default_disruptoor_params()
     result["slashoor_params"] = get_default_slashoor_params()
+    result["authenticatoor_params"] = get_default_authenticatoor_params()
     result["mempool_bridge_params"] = get_default_mempool_bridge_params()
     result["zkboost_params"] = get_default_zkboost_params()
     result["buildoor_params"] = get_default_buildoor_params()
@@ -225,6 +227,10 @@ def input_parser(plan, input_args):
             for sub_attr in input_args["slashoor_params"]:
                 sub_value = input_args["slashoor_params"][sub_attr]
                 result["slashoor_params"][sub_attr] = sub_value
+        elif attr == "authenticatoor_params":
+            for sub_attr in input_args["authenticatoor_params"]:
+                sub_value = input_args["authenticatoor_params"][sub_attr]
+                result["authenticatoor_params"][sub_attr] = sub_value
         elif attr == "mempool_bridge_params":
             for sub_attr in input_args["mempool_bridge_params"]:
                 sub_value = input_args["mempool_bridge_params"][sub_attr]
@@ -1247,6 +1253,20 @@ def input_parser(plan, input_args):
             partitions=result["disruptoor_params"]["partitions"],
             shaping=result["disruptoor_params"]["shaping"],
             extra_args=result["disruptoor_params"]["extra_args"],
+        ),
+        authenticatoor_params=struct(
+            image=result["authenticatoor_params"]["image"],
+            min_cpu=result["authenticatoor_params"]["min_cpu"],
+            max_cpu=result["authenticatoor_params"]["max_cpu"],
+            min_mem=result["authenticatoor_params"]["min_mem"],
+            max_mem=result["authenticatoor_params"]["max_mem"],
+            issuer=result["authenticatoor_params"]["issuer"],
+            audience=result["authenticatoor_params"]["audience"],
+            scope_pattern=result["authenticatoor_params"]["scope_pattern"],
+            token_ttl=result["authenticatoor_params"]["token_ttl"],
+            providers=result["authenticatoor_params"]["providers"],
+            grants=result["authenticatoor_params"]["grants"],
+            config=result["authenticatoor_params"]["config"],
         ),
         slashoor_params=struct(
             image=result["slashoor_params"]["image"],
@@ -2524,6 +2544,38 @@ def get_default_disruptoor_params():
         "partitions": [],
         "shaping": [],
         "extra_args": [],
+    }
+
+
+def get_default_authenticatoor_params():
+    return {
+        "image": constants.DEFAULT_AUTHENTICATOOR_IMAGE,
+        "min_cpu": 10,
+        "max_cpu": 500,
+        "min_mem": 16,
+        "max_mem": 256,
+        # public URL of the service (JWT "iss"); empty: http://authenticatoor:8080
+        "issuer": "",
+        # JWT "aud"; "authenticatoor" is always added. Empty: the issuer's parent zone
+        "audience": [],
+        # JWT "scope" host pattern; empty: "*.<issuer parent zone>", or "*"
+        "scope_pattern": "",
+        "token_ttl": "30m",
+        # authenticatoor providers; empty: ethPandaOps platform Authentik, with
+        # bearer tokens of its devnet-authenticatoor application (panda)
+        "providers": [],
+        "grants": [
+            {
+                "name": "staff",
+                "members": [
+                    "authentik/team:ethpandaops",
+                    "authentik/groups:ethpandaops:Core",
+                ],
+                "services": ["all:all"],
+            },
+        ],
+        # extra top-level authenticatoor config keys, merged last
+        "config": {},
     }
 
 

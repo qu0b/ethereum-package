@@ -34,6 +34,7 @@ def launch_spamoor(
     port_publisher,
     additional_service_index,
     osaka_time,
+    auth_provider_url="",
 ):
     tolerations = shared_utils.get_tolerations(global_tolerations=global_tolerations)
 
@@ -106,6 +107,7 @@ def launch_spamoor(
         network_params,
         port_publisher,
         additional_service_index,
+        auth_provider_url,
     )
     plan.add_service(SERVICE_NAME, config)
 
@@ -120,6 +122,7 @@ def get_config(
     network_params,
     port_publisher,
     additional_service_index,
+    auth_provider_url,
 ):
     config_file_path = shared_utils.path_join(
         SPAMOOR_CONFIG_MOUNT_DIRPATH_ON_SERVICE,
@@ -157,6 +160,9 @@ def get_config(
         additional_service_index,
         0,
     )
+
+    if auth_provider_url != "":
+        cmd.append("--auth-provider-url={}".format(auth_provider_url))
 
     for index, extra_arg in enumerate(spamoor_params.extra_args):
         cmd.append(extra_arg)

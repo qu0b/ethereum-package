@@ -58,6 +58,7 @@ get_prefunded_accounts = import_module(
 spamoor = import_module("./src/spamoor/spamoor.star")
 disruptoor = import_module("./src/disruptoor/disruptoor_launcher.star")
 slashoor = import_module("./src/slashoor/slashoor_launcher.star")
+authenticatoor = import_module("./src/authenticatoor/authenticatoor_launcher.star")
 xatu_launcher = import_module("./src/xatu/xatu_launcher.star")
 zkboost = import_module("./src/zkboost/zkboost_launcher.star")
 trueblocks = import_module("./src/trueblocks/trueblocks_launcher.star")
@@ -1068,10 +1069,28 @@ def run(plan, args={}):
         )
 
     launch_prometheus_grafana = False
+
+    # authenticatoor goes first: spamoor and assertoor load its signing keys at
+    # startup and require its tokens once it is part of the enclave.
+    auth_provider_url = ""
+    if "authenticatoor" in args_with_right_defaults.additional_services:
+        plan.print("Launching authenticatoor")
+        auth_provider_url = authenticatoor.launch_authenticatoor(
+            plan,
+            args_with_right_defaults.authenticatoor_params,
+            global_node_selectors,
+            global_tolerations,
+            args_with_right_defaults.port_publisher,
+            args_with_right_defaults.additional_services.index("authenticatoor"),
+        )
+        plan.print("Successfully launched authenticatoor")
+
     for index, additional_service in enumerate(
         args_with_right_defaults.additional_services
     ):
-        if additional_service == "tx_fuzz":
+        if additional_service == "authenticatoor":
+            continue
+        elif additional_service == "tx_fuzz":
             plan.print("Launching tx-fuzz")
             tx_fuzz_params = args_with_right_defaults.tx_fuzz_params
             tx_fuzz.launch_tx_fuzz(
@@ -1350,6 +1369,7 @@ def run(plan, args={}):
                 global_node_selectors,
                 global_tolerations,
                 args_with_right_defaults.docker_cache_params,
+                auth_provider_url,
             )
             plan.print("Successfully launched assertoor")
         elif additional_service == "mempool_bridge":
@@ -1390,6 +1410,7 @@ def run(plan, args={}):
                 args_with_right_defaults.port_publisher,
                 index,
                 osaka_time,
+                auth_provider_url,
             )
             plan.print("Successfully launched spamoor")
         elif additional_service == "disruptoor":

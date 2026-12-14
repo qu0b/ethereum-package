@@ -1110,6 +1110,7 @@ network_params:
 # - Default: []
 additional_services:
   - assertoor
+  - authenticatoor
   - blobscan
   - blockscout
   - bootnodoor
@@ -1855,6 +1856,46 @@ disruptoor_params:
   config: {}
   # A list of optional params that will be passed to disruptoor
   extra_args: []
+
+# Configuration place for authenticatoor - https://github.com/ethpandaops/service-authenticatoor
+# Issues the login tokens that spamoor and assertoor require once authenticatoor
+# is in additional_services: both are started with its URL and then serve
+# writes, logs and configs only to callers with a token it minted.
+# The default provider is the ethPandaOps platform Authentik. Browser logins need
+# the issuer's callback registered there; command-line clients (panda) exchange a
+# token of its devnet-authenticatoor application at <issuer>/authentik/token.
+authenticatoor_params:
+  # The image to use for authenticatoor
+  image: ethpandaops/service-authenticatoor:latest
+  # Resource management for authenticatoor
+  # CPU is millicores
+  # RAM is in MB
+  min_cpu: 10
+  max_cpu: 500
+  min_mem: 16
+  max_mem: 256
+  # Public URL of the service, the JWT "iss". Empty: http://authenticatoor:8080
+  issuer: ""
+  # JWT "aud". "authenticatoor" (what spamoor and assertoor expect inside the
+  # enclave) is always added. Empty: the parent zone of the issuer host
+  audience: []
+  # Host pattern of the JWT "scope": the hosts a token is valid for.
+  # Empty: "*.<issuer parent zone>", or "*" for an issuer without one
+  scope_pattern: ""
+  # Lifetime of the issued tokens
+  token_ttl: 30m
+  # authenticatoor providers (see its docs/config.md). Empty: platform Authentik
+  providers: []
+  # Which services and features each group may use (the token's "services" claim)
+  grants:
+    - name: staff
+      members:
+        - authentik/team:ethpandaops
+        - authentik/groups:ethpandaops:Core
+      services:
+        - all:all
+  # Extra top-level authenticatoor config keys, merged last
+  config: {}
 
 # Configuration place for slashoor - https://github.com/ethpandaops/slashoor
 # Slashoor is a lazy slasher that monitors validators for slashing violations
